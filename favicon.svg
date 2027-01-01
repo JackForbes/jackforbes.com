@@ -1,1 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 90"><rect width="90" height="90" rx="20" fill="#f28f7c"/><path transform="translate(1 10)" fill="none" stroke="#141c46" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M76 12L32 12M52 12L23 60C23 60 25.600 52.500 23 45C20.400 38.500 14 36 13 36L52 36"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#f28f7c"/><stop offset=".72" stop-color="#fddcb8"/></linearGradient>
+    <clipPath id="tile"><rect width="64" height="64" rx="14"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <path fill="url(#sky)" d="M0 0H64V64H0Z"/>
+    <circle cx="48" cy="18" r="10" fill="#fff1cf"/>
+    <path fill="#9c5f7c" d="M-4 56L20 19L29 32L38 15L68 58V64H-4Z"/>
+    <path fill="#7b4769" d="M38 15L68 58H44L40 40L35 29Z"/>
+    <path fill="#fff6ea" d="M20 19L10 34.5L15.5 33L19 39L23 31L27 34L29 32ZM38 15L29.5 31.5L34.5 29L38 37L42 28.5L49.5 31.5Z"/>
+    <path fill="#141c46" d="M0 50Q16 42 32 48T64 47V64H0Z"/>
+  </g>
+</svg>

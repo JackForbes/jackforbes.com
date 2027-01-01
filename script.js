@@ -63,27 +63,123 @@
   const hero = $(".hero");
   const layers = $$("[data-scroll]", hero);
 
-  // [x, y] of alternating valleys and peaks. Repeats every 1440px on wide windows.
-  const RANGE = [
-    [-10, 610],
-    [70, 520],
-    [128, 566],
-    [236, 440],
-    [300, 528],
-    [352, 496],
-    [470, 590],
-    [566, 548],
-    [640, 604],
-    [742, 560],
-    [838, 610],
-    [930, 512],
-    [986, 548],
-    [1096, 424],
-    [1176, 520],
-    [1240, 482],
-    [1330, 572],
-    [1392, 530],
-  ];
+  const olympics = (W, viewport) => {
+    // The Olympic Mountains as seen from Sunset Hill Park, south to north: [x, y, snow].
+    // Peaks have a snow value (how far it reaches down); valleys have 0; shoulders have none.
+    const SKYLINE = [
+      [118, 540, 0],
+      [150, 508, 0.5], // Ellinor
+      [162, 517, 0],
+      [180, 493, 0.5], // Washington
+      [208, 534, 0],
+      [228, 512],
+      [246, 495, 0.5], // Pershing
+      [280, 532, 0],
+      [298, 511, 0.4],
+      [324, 539, 0],
+      [356, 493, 0.5], // Skokomish
+      [374, 517, 0],
+      [398, 483, 0.5], // Stone
+      [428, 506, 0],
+      [466, 480],
+      [504, 422, 0.72], // The Brothers, South Peak
+      [525, 449, 0],
+      [549, 414, 0.72], // The Brothers, North Peak
+      [582, 468],
+      [600, 490, 0],
+      [614, 476, 0.4],
+      [646, 524, 0],
+      [668, 494, 0.55],
+      [684, 507, 0],
+      [698, 495, 0.55],
+      [714, 512, 0],
+      [744, 448, 0.34], // Jupiter
+      [772, 478],
+      [802, 516, 0],
+      [826, 491, 0.6],
+      [854, 513, 0],
+      [882, 474],
+      [908, 431, 0.6],
+      [932, 445, 0],
+      [962, 408, 0.62], // Constance
+      [988, 451, 0],
+      [1006, 424, 0.6], // Warrior Peaks
+      [1026, 451, 0],
+      [1046, 439, 0.5],
+      [1074, 464, 0],
+      [1094, 439, 0.45],
+      [1128, 461, 0],
+      [1152, 428, 0.45], // Buckhorn
+      [1182, 449, 0],
+      [1214, 425, 0.4],
+      [1290, 468, 0],
+      [1332, 445, 0.25],
+      [1400, 484, 0],
+    ];
+    const BROTHERS = 526;
+    const scale = Math.min(1.5, W / 1440);
+    // Foothills carry on past both ends of the sign on wide windows.
+    for (let k = 0; k < 7; k++) {
+      SKYLINE.unshift([46 - k * 110, 542 + 4 * (k % 2), 0], [86 - k * 110, 512 + 5 * (k % 3), 0.2]);
+      SKYLINE.push([1446 + k * 110, 470 + 7 * k, 0.15], [1508 + k * 110, 500 + 7 * k, 0]);
+    }
+    // Phones only see a slice of the range, so centre that slice on The Brothers.
+    const centre = viewport < 760 ? BROTHERS : 720;
+    const range = SKYLINE.map(([x, y, snow]) => [W / 2 + (x - centre) * scale, y, snow]);
+
+    const pt = ([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`;
+    const line = (points) => points.map(pt).join("L");
+    // The ridge line from a summit, cut off once it has dropped to height y.
+    const downTo = (points, y) => {
+      const out = [points[0]];
+      for (let i = 1; i < points.length; i++) {
+        const [a, b] = [points[i - 1], points[i]];
+        if (b[1] >= y) {
+          out.push([a[0] + ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]), y]);
+          break;
+        }
+        out.push(b);
+      }
+      return out;
+    };
+
+    const peaks = `M${pt([range[0][0], 900])}L${line(range)}L${pt([range[range.length - 1][0], 900])}Z`;
+    let shade = "";
+    let snow = "";
+    range.forEach((p, i) => {
+      if (!p[2]) return;
+      let l = i;
+      let r = i;
+      while (l > 0 && range[l][2] !== 0) l--;
+      while (r < range.length - 1 && range[r][2] !== 0) r++;
+      const right = range.slice(i, r + 1);
+      const left = range.slice(l, i + 1).reverse();
+      const [x, y] = p;
+      const drop = Math.max(30, range[r][1] - y);
+      const wide = range[r][0] - x;
+      shade += `M${line(right)}L${line([
+        [x + wide * 0.62, y + drop * 1.5],
+        [x + wide * 0.4, y + drop * 2.1],
+        [x + wide * 0.3, y + drop * 1.1],
+        [x + wide * 0.08, y + drop * 0.8],
+        [x - wide * 0.12, y + drop * 0.42],
+      ])}Z`;
+      const a = downTo(left, y + (range[l][1] - y) * p[2]);
+      const b = downTo(right, y + (range[r][1] - y) * p[2] * 0.9);
+      const [ax, ay] = a[a.length - 1];
+      const [bx, by] = b[b.length - 1];
+      const low = Math.max(ay, by);
+      const cap = low - y;
+      snow += `M${line(a)}L${line([
+        [ax + (x - ax) * 0.42, low - cap * 0.3],
+        [x - (x - ax) * 0.2, low + cap * 0.3],
+        [x + (bx - x) * 0.14, low - cap * 0.26],
+        [x + (bx - x) * 0.55, low + cap * 0.12],
+      ])}L${line(b.slice().reverse())}Z`;
+    });
+
+    return { peaks, shade, snow };
+  };
 
   // Big framing trees: [distance from the edge, height].
   const FRAME_LEFT = [
@@ -105,33 +201,11 @@
     [500, 130],
   ];
 
-  const heroLand = (W) => {
+  const heroLand = (W, viewport) => {
     const mid = W / 2;
     const off = (W - 1440) / 2;
 
-    const range = [];
-    for (let k = -1; k <= 1; k++) {
-      RANGE.forEach(([x, y]) => {
-        const px = x + k * 1440 + off;
-        if (px > -400 && px < W + 400) range.push([px, y]);
-      });
-    }
-    if (range[0][1] < range[1][1]) range.shift(); // start on a valley
-
-    const peaks = `M${range[0][0]} 900L${range.map((p) => p.join(" ")).join("L")}L${range[range.length - 1][0]} 900Z`;
-    let shade = "";
-    let snow = "";
-    for (let i = 1; i < range.length - 1; i += 2) {
-      const [a, [px, py], b] = [range[i - 1], range[i], range[i + 1]];
-      const toward = (q, t) => [px + (q[0] - px) * t, py + (q[1] - py) * t];
-      shade += `M${px} ${py}L${b}L${b[0]} 700L${px - 14} 700L${px + 12} ${py + 70}L${px - 8} ${py + 38}Z`;
-      const l = toward(a, 0.52);
-      const r = toward(b, 0.42);
-      const m = (l[1] + r[1]) / 2;
-      snow += `M${px} ${py}L${l}L${l[0] + (px - l[0]) * 0.45} ${m - 14}L${px - 9} ${m + 14}L${px + 5} ${m - 10}L${r[0] - (r[0] - px) * 0.35} ${m + 6}L${r}Z`;
-    }
-
-    const hillY = (x) => 622 + 22 * Math.sin(x / 130) + 12 * Math.sin(x / 47 + 2);
+    const hillY = (x) => 598 + 17 * Math.sin(x / 130) + 10 * Math.sin(x / 47 + 2);
     const farY = (x) => 728 + 24 * Math.sin(x / 210 + 1) + 5 * Math.sin(x / 40);
     const nearY = (x) => 806 - 32.2 * Math.cos((x / W) * Math.PI * 2) + 8 * Math.sin(x / 60);
     const frontY = (x) => 862 - 236 * Math.pow(Math.abs(x - mid) / mid, 2.2) + 5 * Math.sin(x / 50);
@@ -159,14 +233,15 @@
       foreground += fir(W - d, frontY(W - d) + 12, h);
     });
 
-    return { peaks, shade, snow, hills: land(hillY, W, 900), farWoods, nearWoods, foreground };
+    return { ...olympics(W, viewport), hills: land(hillY, W, 900), farWoods, nearWoods, foreground };
   };
 
   const drawHero = (viewport) => {
     const W = Math.max(1440, Math.ceil((viewport * 1.14) / 40) * 40);
-    if (drawHero.width === W) return;
-    drawHero.width = W;
-    const paths = heroLand(W);
+    const key = `${W} ${viewport < 760}`;
+    if (drawHero.key === key) return;
+    drawHero.key = key;
+    const paths = heroLand(W, viewport);
     $$(".hero-land svg").forEach((svg) => {
       svg.setAttribute("viewBox", `0 0 ${W} 900`);
       svg.setAttribute("preserveAspectRatio", "xMidYMax slice");
@@ -290,6 +365,249 @@
   );
   $$(".trail-nav button").forEach((b) => b.addEventListener("click", () => walk(+b.dataset.step)));
 
+  // Easter egg: up up down down left right left right B A sends Jack skiing down The Brothers.
+  // getSlope() returns the mountain <svg>; getHero() the section to scroll back to.
+  const skiEgg = (getSlope, getHero, stayStill) => {
+    const CODE = [
+      "arrowup",
+      "arrowup",
+      "arrowdown",
+      "arrowdown",
+      "arrowleft",
+      "arrowright",
+      "arrowleft",
+      "arrowright",
+      "b",
+      "a",
+    ];
+    const NS = "http://www.w3.org/2000/svg";
+    // Drawn facing right, standing at 0,0.
+    const JACK = `<g class="ski-legs"><path fill="none" stroke="#3a4a92" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" d="M-5 -20L1 -12L-4 -3"/><path fill="none" stroke="#5369c4" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M-3 -20L5 -12L1 -3"/></g>
+        <path fill="#141c46" d="M-9 -5H8Q11 -4 11 1H-9Z"/>
+        <path fill="none" stroke="#c9342b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M-23 1.500H19Q25 1.5 28 -4"/>
+        <g data-part="body"><path class="ski-scarf" fill="none" stroke="#c9342b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M0 -41Q-9 -45 -15 -40T-29 -42"/>
+        <g data-part="back-arm"><path fill="none" stroke="#d98a1e" stroke-width="5.5" stroke-linecap="round" d="M2 -36L-7 -27"/><path stroke="#141c46" stroke-width="1.6" stroke-linecap="round" d="M-6 -29L-20 -6M-20.5 -10L-15 -7"/></g>
+        <path fill="#ffb03a" d="M-9 -22C-11 -34 -6 -42 2 -42C9 -42 10 -35 7 -28L4 -18C0 -16 -7 -17 -9 -22Z"/>
+        <path fill="#f7c6a5" d="M0 -44H7V-38H0Z"/><path fill="none" stroke="#c9342b" stroke-width="5" stroke-linecap="round" d="M-1 -41Q4 -38 8 -41"/>
+        <circle cx="5" cy="-52" r="9.5" fill="#f7c6a5"/><circle cx="15" cy="-50" r="2" fill="#f0b795"/><circle cx="1" cy="-50" r="2" fill="#f0b795"/>
+        <path fill="none" stroke="#b5543f" stroke-width="1.5" stroke-linecap="round" d="M8.5 -47Q11.5 -44 14 -47.5"/>
+        <path fill="#c98f52" d="M-5 -49C-9 -61 3 -66 11 -63C17 -62 18 -56 15.5 -55C10 -57 7 -55 5 -54C4 -51 2 -49 1 -46C-3 -45 -4 -46 -5 -49Z"/>
+        <path fill="#141c46" d="M-4.5 -54L6 -56V-51L-4 -51Z"/><rect x="5" y="-56.5" width="11.5" height="7" rx="3.2" fill="#141c46"/><rect x="6.8" y="-55" width="8" height="4" rx="2" fill="#63c7e6"/>
+        <g data-part="arm"><path fill="none" stroke="#f0991f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M1 -36L4 -28L12 -27"/><circle cx="13" cy="-27" r="3" fill="#24346a"/><path stroke="#141c46" stroke-width="1.6" stroke-linecap="round" d="M13 -29L3 -3M0 -7L6.5 -5"/></g></g>`;
+
+    let pressed = [];
+    let busy = false;
+
+    const ski = () => {
+      const svg = getSlope();
+      if (busy || !svg) return;
+      busy = true;
+      const W = svg.viewBox.baseVal.width;
+      const phone = document.documentElement.clientWidth < 760;
+      const scale = Math.min(1.5, W / 1440);
+      const sx = (x) => W / 2 + (x - (phone ? 526 : 720)) * scale; // same mapping as the skyline
+      const p = (x, y) => `${sx(x).toFixed(1)} ${y}`;
+      const make = (tag, attrs) => {
+        const el = document.createElementNS(NS, tag);
+        Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+        return el;
+      };
+
+      const stage = make("g", { "data-skier": "" });
+      // Linked turns down the face of the North Peak, ending at a little jump.
+      const run = make("path", {
+        fill: "none",
+        stroke: "#fffaf2",
+        "stroke-width": 4.5,
+        "stroke-linecap": "round",
+        d: `M${p(549, 414)}C${p(556, 424)} ${p(578, 446)} ${p(573, 459)}C${p(568, 472)} ${p(512, 462)} ${p(503, 480)}C${p(495, 497)} ${p(590, 489)} ${p(596, 508)}C${p(601, 525)} ${p(497, 513)} ${p(490, 532)}C${p(485, 547)} ${p(535, 557)} ${p(566, 545)}`,
+      });
+      const gap = run.cloneNode();
+      gap.setAttribute("stroke", "#c98a92");
+      gap.setAttribute("stroke-width", 1.5);
+      const snow = make("g", { fill: "#fffaf2" });
+      const jack = make("g", {});
+      jack.innerHTML = JACK;
+      stage.append(run, gap, snow, jack);
+      svg.append(stage);
+      const part = (name) => jack.querySelector(`[data-part=${name}]`);
+
+      const length = run.getTotalLength();
+      [run, gap].forEach((el) => {
+        el.style.strokeDasharray = `0 ${length + 9}`;
+      });
+      const size = phone ? 0.78 : 0.86;
+      const place = (x, y, face, turn, grow = 1) => {
+        jack.setAttribute(
+          "transform",
+          `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(face * size * grow).toFixed(3)} ${(size * grow).toFixed(3)}) rotate(${turn.toFixed(1)})`,
+        );
+      };
+      const clear = () => {
+        stage.remove();
+        busy = false;
+      };
+      const top = run.getPointAtLength(0);
+
+      if (stayStill()) {
+        // reduced motion: he just stands on the summit for a while
+        place(top.x, top.y, 1, 0);
+        setTimeout(clear, 4000);
+        return;
+      }
+
+      const flakes = [];
+      const puff = (x, y, n, push, lift) => {
+        for (let i = 0; i < n; i++) {
+          const el = make("circle", { r: 1 + Math.random() * 2.2 });
+          snow.append(el);
+          flakes.push({
+            el,
+            x,
+            y,
+            vx: push * (0.3 + Math.random()) + (Math.random() - 0.5) * 40,
+            vy: -lift * (0.3 + Math.random()),
+            age: 0,
+          });
+        }
+      };
+
+      const RISE = 500;
+      const WAVE = 1900;
+      const RUN = 4300;
+      const AIR = 1250;
+      let start = 0;
+      let last = 0;
+      let face = 1;
+      let tilt = 0;
+      let side = 1;
+      let landed = false;
+      const end = run.getPointAtLength(length);
+
+      const frame = (now) => {
+        if (!start) start = last = now;
+        const t = now - start;
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+
+        if (t < WAVE) {
+          const r = Math.min(1, t / RISE);
+          const grow = 1 + 2.7 * (r - 1) ** 3 + 1.7 * (r - 1) ** 2; // pops up with a small overshoot
+          place(
+            top.x,
+            top.y - (t > RISE ? Math.abs(Math.sin((t - RISE) / 150)) * 3 : 0),
+            1,
+            0,
+            Math.max(0.01, grow),
+          );
+          const wave = t > RISE ? -112 + 22 * Math.sin(t / 85) : -112 * r;
+          part("arm").setAttribute(
+            "transform",
+            `rotate(${(t > WAVE - 200 ? wave * ((WAVE - t) / 200) : wave).toFixed(1)} 1 -36)`,
+          );
+        } else if (t < WAVE + RUN) {
+          const k = (t - WAVE) / RUN;
+          const d = length * (0.45 * k * k + 0.55 * k); // picks up speed
+          const a = run.getPointAtLength(d);
+          const b = run.getPointAtLength(Math.min(length, d + 4));
+          const [dx, dy] = [b.x - a.x, b.y - a.y];
+          const going = Math.max(-1, Math.min(1, (dx / (Math.hypot(dx, dy) || 1)) * 2.2));
+          face += (going - face) * Math.min(1, dt * 14);
+          tilt +=
+            (Math.max(-20, Math.min(34, (Math.atan2(dy, Math.abs(dx)) * 180) / Math.PI)) - tilt) *
+            Math.min(1, dt * 12);
+          const shown = Math.abs(face) < 0.3 ? 0.3 * (Math.sign(face) || 1) : face;
+          place(a.x, a.y, shown, tilt);
+          part("arm").setAttribute("transform", `rotate(${(8 * Math.sin(t / 130)).toFixed(1)} 1 -36)`);
+          part("body").setAttribute(
+            "transform",
+            `translate(0 ${(2.5 * (1 - Math.abs(face))).toFixed(1)}) rotate(${(10 + 3 * Math.sin(t / 160)).toFixed(1)} -4 -20)`,
+          );
+          [run, gap].forEach((el) => {
+            el.style.strokeDasharray = `${d} ${length + 9}`;
+          });
+          if (Math.abs(face) > 0.2 && Math.sign(face) !== side) {
+            side = Math.sign(face);
+            puff(a.x, a.y, 16, -side * 75, 60);
+          } else if (Math.random() < 0.35) puff(a.x - face * 14, a.y, 1, -face * 30, 22);
+        } else if (t < WAVE + RUN + AIR) {
+          // Off the jump, one backflip, and down behind the foothills.
+          const k = (t - WAVE - RUN) / AIR;
+          const x = end.x + 92 * scale * k;
+          const y = end.y - 190 * k + 300 * k * k;
+          const spin = k < 0.12 ? 0 : Math.min(1, (k - 0.12) / 0.62);
+          const r = (-360 * (spin * spin * (3 - 2 * spin)) * Math.PI) / 180;
+          const c = -24 * size; // spin about his middle, not his skis
+          place(x + Math.sin(r) * -c, y + c - Math.cos(r) * c, 1, (r * 180) / Math.PI - 14 + 34 * k);
+          part("arm").setAttribute(
+            "transform",
+            `rotate(${(-95 * Math.sin(Math.min(1, k * 1.3) * Math.PI)).toFixed(1)} 1 -36)`,
+          );
+        } else if (!landed) {
+          landed = true;
+          jack.remove();
+          puff(end.x + 92 * scale, end.y + 60, 34, 10, 210);
+        }
+
+        for (let i = flakes.length - 1; i >= 0; i--) {
+          const f = flakes[i];
+          f.age += dt;
+          f.vy += 190 * dt;
+          f.x += f.vx * dt;
+          f.y += f.vy * dt;
+          const life = landed ? 1.5 : 0.8;
+          if (f.age > life) {
+            f.el.remove();
+            flakes.splice(i, 1);
+            continue;
+          }
+          f.el.setAttribute("cx", f.x.toFixed(1));
+          f.el.setAttribute("cy", f.y.toFixed(1));
+          f.el.setAttribute("opacity", (1 - f.age / life).toFixed(2));
+        }
+
+        const over = t - (WAVE + RUN + AIR);
+        if (over > 1200) stage.style.opacity = Math.max(0, 1 - (over - 1200) / 1200);
+        if (over > 2400) clear();
+        else requestAnimationFrame(frame);
+      };
+
+      const hero = getHero();
+      const away = Math.abs(hero.getBoundingClientRect().top) > 4; // the code's own arrows scroll the page a little
+      if (away) hero.scrollIntoView({ behavior: "smooth" });
+      place(top.x, top.y, 1, 0, 0.01);
+      setTimeout(() => requestAnimationFrame(frame), away ? 900 : 150);
+    };
+
+    // Returns true when the key belongs to the code, so the trail ignores those arrows.
+    return (e) => {
+      if (
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey ||
+        e.target?.closest?.("input, textarea, select, [contenteditable]")
+      )
+        return false;
+      pressed = [...pressed, (e.key || "").toLowerCase()].slice(-CODE.length);
+      if (pressed.join() === CODE.join()) {
+        pressed = [];
+        ski();
+        return true;
+      }
+      for (let n = 9; n >= 5; n--) if (pressed.slice(-n).join() === CODE.slice(0, n).join()) return true;
+      return false;
+    };
+  };
+
+  const egg = skiEgg(
+    () => $(".hero-land svg"),
+    () => hero,
+    () => calm.matches,
+  );
+  document.addEventListener("keydown", (e) => {
+    if (egg(e)) e.preventDefault();
+  });
+
   // Arrow keys walk the trail while it is on screen or focused.
   document.addEventListener("keydown", (e) => {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
@@ -309,7 +627,7 @@
 
   const meadow = $(".meadow-scene");
   const SVG = "http://www.w3.org/2000/svg";
-  let bendy = []; // plants and butterflies that lean away from the pointer
+  let bendy = []; // plants and bees that lean away from the pointer
 
   const dot = (x, y, r) =>
     `M${(x - r).toFixed(1)} ${y.toFixed(1)}a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(2 * r).toFixed(1)} 0a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(-2 * r).toFixed(1)} 0`;
@@ -337,9 +655,20 @@
     return { leaves, stem: `M0 0Q${(bend * n * 0.1).toFixed(1)} ${(-n * 0.6).toFixed(1)} ${tip}` };
   };
 
-  // Each species returns a stem plus two coloured shapes, rooted at 0,0 and growing up n px.
-  const SPECIES = {
-    fern(n, i) {
+  // Pacific Northwest natives. Each returns a stem, leaves in the stem colour,
+  // and two coloured shapes (a, b), rooted at 0,0 and growing up about n px.
+  const blade = (x, y, length, degrees, width) => {
+    const angle = (degrees * Math.PI) / 180;
+    const [c, s] = [Math.cos(angle), Math.sin(angle)];
+    const f = (u, v) => `${(x + c * u - s * v).toFixed(1)} ${(y + s * u + c * v).toFixed(1)}`;
+    return `M${f(0, 0)}Q${f(length * 0.5, width)} ${f(length, 0)}Q${f(length * 0.5, -width)} ${f(0, 0)}Z`;
+  };
+  const blades = (x, y, length, width, angles) =>
+    angles.map((deg) => blade(x, y, length, deg, width)).join("");
+  const xy = (x, y) => `${x.toFixed(1)} ${y.toFixed(1)}`;
+
+  const FLORA = {
+    swordFern(n, i) {
       const [dark, light] = rnd(i + 77) > 0.5 ? ["#1c6b57", "#3a8f63"] : ["#2c7d57", "#4fa36c"];
       const fronds = [-1.15, 1.1, -0.62, 0.56, 0.05].map((bend, k) => frond(n * (0.8 + 0.05 * k), bend));
       const pick = (odd) =>
@@ -350,6 +679,7 @@
       return {
         stem: fronds.map((f) => f.stem).join(""),
         stemColor: dark,
+        leaves: "",
         a: pick(0),
         aColor: dark,
         b: pick(1),
@@ -357,12 +687,13 @@
       };
     },
     lupine(n, i) {
-      const [dark, light] = [
+      const [aColor, bColor] = [
         ["#6d55c4", "#a68cf0"],
-        ["#c9476f", "#f28f9c"],
+        ["#4c5cc8", "#98a9f5"],
         ["#8a70dc", "#cdbdfb"],
       ][i % 3];
       let stem = `M0 0V${-n}`;
+      let leaves = "";
       let a = "";
       let b = "";
       for (let k = 0; k < 11; k++) {
@@ -373,39 +704,214 @@
         a += dot(-w, y, r) + dot(w, y, r);
         b += dot(0, y - n * 0.02, r);
       }
-      [-150, -115, -65, -30].forEach((deg) => {
-        const rad = (deg * Math.PI) / 180;
-        stem += `M0 ${(-n * 0.16).toFixed(1)}l${(Math.cos(rad) * n * 0.3).toFixed(1)} ${(Math.sin(rad) * n * 0.3).toFixed(1)}`;
+      [
+        [-0.2, -0.3],
+        [0.22, -0.34],
+        [0.14, -0.2],
+      ].forEach(([lx, ly]) => {
+        stem += `M0 ${(-n * 0.1).toFixed(1)}L${xy(n * lx, n * ly)}`;
+        leaves += blades(n * lx, n * ly, n * 0.13, n * 0.035, [-165, -128, -90, -52, -15, 35, 145]);
       });
-      return { stem, stemColor: "#2c7d57", a, aColor: dark, b, bColor: light };
+      return { stem, stemColor: "#2c7d57", leaves, a, aColor, b, bColor };
     },
-    poppy(n, i) {
-      const r = n * 0.15;
+    fireweed(n) {
+      let leaves = "";
       let a = "";
-      for (let k = 0; k < 6; k++)
-        a += dot(
-          Math.cos((k * Math.PI) / 3) * r * 0.75,
-          -n + Math.sin((k * Math.PI) / 3) * r * 0.75,
-          r * 0.52,
-        );
-      const [petal, heart] = i % 2 ? ["#ff7f57", "#5a2f3a"] : ["#fff1e2", "#ffb03a"];
+      let b = "";
+      for (let k = 0; k < 11; k++)
+        leaves += blade(0, -n * (0.08 + 0.045 * k), n * (0.24 - 0.008 * k), k % 2 ? -28 : -152, n * 0.022);
+      for (let k = 0; k < 9; k++) {
+        const t = k / 9;
+        const side = k % 2 ? 1 : -1;
+        const x = side * n * 0.085 * (1 - t * 0.55);
+        const y = -n * (0.58 + 0.28 * t);
+        a += blades(x, y, n * 0.062 * (1 - t * 0.35), n * 0.03, [-90, 0, 90, 180]);
+        b += dot(x, y, n * 0.014);
+      }
+      for (let k = 0; k < 7; k++)
+        a += blade(0, -n * (0.85 + 0.02 * k), n * (0.085 - 0.008 * k), k % 2 ? -38 : -142, n * 0.014);
       return {
-        stem: `M0 0Q${n * 0.08} ${-n * 0.5} 0 ${-n}`,
-        stemColor: "#2c7d57",
+        stem: `M0 0V${(-n).toFixed(1)}`,
+        stemColor: "#3a7a4f",
+        leaves,
         a,
-        aColor: petal,
-        b: dot(0, -n, r * 0.45),
-        bColor: heart,
+        aColor: "#d1478f",
+        b,
+        bColor: "#ffd3e6",
+      };
+    },
+    columbine(n) {
+      let stem = `M0 0V${(-n * 0.55).toFixed(1)}`;
+      let leaves = "";
+      let a = "";
+      let b = "";
+      [
+        [0.02, -0.96, 1],
+        [-0.24, -0.74, 0.86],
+        [0.27, -0.7, 0.8],
+      ].forEach(([fx, fy, size]) => {
+        const [x, y, r] = [n * fx, n * fy, n * 0.095 * size];
+        stem += `M0 ${(-n * 0.4).toFixed(1)}Q${xy(x * 0.25, y - r * 3.2)} ${xy(x, y - r * 0.4)}`;
+        [-118, -99, -81, -62].forEach((deg) => {
+          const rad = (deg * Math.PI) / 180;
+          a +=
+            blade(x, y, r * 1.75, deg, r * 0.3) +
+            dot(x + Math.cos(rad) * r * 1.7, y + Math.sin(rad) * r * 1.7, r * 0.17);
+        });
+        a += blades(x, y, r * 1.5, r * 0.5, [12, 48, 132, 168]);
+        b +=
+          blades(x, y, r * 1.05, r * 0.42, [62, 90, 118]) +
+          blades(x, y + r * 0.5, r * 1.3, r * 0.07, [76, 90, 104]);
+      });
+      [
+        [-0.16, -0.12],
+        [0.17, -0.16],
+        [0.02, -0.24],
+      ].forEach(([lx, ly]) => {
+        stem += `M0 0L${xy(n * lx, n * ly)}`;
+        leaves +=
+          dot(n * lx - n * 0.045, n * ly, n * 0.045) +
+          dot(n * lx + n * 0.045, n * ly, n * 0.045) +
+          dot(n * lx, n * ly - n * 0.05, n * 0.05);
+      });
+      return { stem, stemColor: "#3a8f63", leaves, a, aColor: "#e2452f", b, bColor: "#ffc23d" };
+    },
+    trillium(n) {
+      const y = -n * 0.62;
+      const top = -n * 0.84;
+      return {
+        stem: `M0 0V${top.toFixed(1)}`,
+        stemColor: "#4fa36c",
+        leaves: blades(0, y, n * 0.5, n * 0.26, [-172, -8]) + blade(0, y, n * 0.4, 82, n * 0.25),
+        a: blades(0, top, n * 0.36, n * 0.2, [-90, 28, 152]),
+        aColor: "#fff6ea",
+        b: dot(0, top, n * 0.055) + blades(0, top, n * 0.12, n * 0.025, [-90, 28, 152]),
+        bColor: "#ffb03a",
+      };
+    },
+    camas(n) {
+      let a = "";
+      let b = "";
+      for (let k = 0; k < 9; k++) {
+        const t = k / 8;
+        const x = (k % 2 ? 1 : -1) * n * 0.075 * (1 - t);
+        const y = -n * (0.52 + 0.4 * t);
+        a += blades(x, y, n * (0.105 - 0.05 * t), n * 0.018, [-90, -30, 30, 90, 150, 210]);
+        b += dot(x, y, n * 0.013);
+      }
+      return {
+        stem: `M0 0V${(-n * 0.97).toFixed(1)}`,
+        stemColor: "#4a8a5a",
+        leaves:
+          blade(0, 0, n * 0.62, -112, n * 0.03) +
+          blade(0, 0, n * 0.56, -66, n * 0.03) +
+          blade(0, 0, n * 0.44, -130, n * 0.03),
+        a,
+        aColor: "#6a7cf0",
+        b,
+        bColor: "#ffe08a",
+      };
+    },
+    bleedingHeart(n) {
+      let a = "";
+      let b = "";
+      const fronds = [-0.95, 0.9, -0.3].map((bend) => frond(n * 0.58, bend));
+      for (let k = 0; k < 5; k++) {
+        const t = k / 4;
+        const x = n * (0.06 + 0.5 * t);
+        const y = -n * (0.93 - 0.3 * t * t);
+        const r = n * (0.068 - 0.007 * k);
+        const p = (u, v) => xy(x + u * r, y + v * r);
+        a += `M${p(0, 2.3)}C${p(-1.9, 0.9)} ${p(-1.2, -0.7)} ${p(0, 0.15)}C${p(1.2, -0.7)} ${p(1.9, 0.9)} ${p(0, 2.3)}Z`;
+        b += blade(x, y + r * 1.9, r * 1.1, 90, r * 0.5);
+      }
+      return {
+        stem: `M0 0Q${xy(-n * 0.06, -n * 1.02)} ${xy(n * 0.12, -n * 0.95)}T${xy(n * 0.58, -n * 0.64)}${fronds.map((f) => f.stem).join("")}`,
+        stemColor: "#5f9d6e",
+        leaves: fronds.map((f) => f.leaves).join(""),
+        a,
+        aColor: "#e8628f",
+        b,
+        bColor: "#ffd6e1",
+      };
+    },
+    oregonGrape(n) {
+      let leaves = "";
+      let a = "";
+      let b = "";
+      [0.2, 0.34, 0.48, 0.62].forEach((h, k) => {
+        leaves += blades(0, -n * h, n * (0.36 - 0.04 * k), n * 0.1, [-162, -18]);
+      });
+      leaves += blades(0, -n * 0.68, n * 0.26, n * 0.08, [-130, -50]);
+      [
+        [-0.07, 0.8],
+        [0.07, 0.8],
+        [0, 0.86],
+        [-0.05, 0.92],
+        [0.055, 0.92],
+        [0, 0.98],
+        [-0.1, 0.74],
+        [0.1, 0.74],
+      ].forEach(([x, y], k) => {
+        k % 3 ? (a += dot(n * x, -n * y, n * 0.042)) : (b += dot(n * x, -n * y, n * 0.046));
+      });
+      return {
+        stem: `M0 0V${(-n * 0.94).toFixed(1)}`,
+        stemColor: "#1f6a4d",
+        leaves,
+        a,
+        aColor: "#ffc23d",
+        b,
+        bColor: "#ffe08a",
       };
     },
   };
+  // Natural heights relative to each other.
+  const SIZE = {
+    swordFern: 1,
+    lupine: 1,
+    fireweed: 1.22,
+    columbine: 1,
+    trillium: 0.52,
+    camas: 0.92,
+    bleedingHeart: 0.86,
+    oregonGrape: 0.84,
+  };
 
-  const plant = (species, x, y, n, i) => {
-    const s = SPECIES[species](n, i);
+  // Planting order along the meadow: behind the path, and in front.
+  const BACK_ROW = [
+    "lupine",
+    "camas",
+    "fireweed",
+    "swordFern",
+    "columbine",
+    "camas",
+    "lupine",
+    "trillium",
+    "oregonGrape",
+  ];
+  const FRONT_ROW = [
+    "swordFern",
+    "lupine",
+    "swordFern",
+    "columbine",
+    "trillium",
+    "swordFern",
+    "fireweed",
+    "oregonGrape",
+    "swordFern",
+    "bleedingHeart",
+    "camas",
+  ];
+  const inFront = { swordFern: 0, trillium: 2, bleedingHeart: 2, oregonGrape: 2 }; // low growers go in front
+
+  const plant = (species, x, y, size, i) => {
+    const n = size * SIZE[species];
+    const s = FLORA[species](n, i);
     const root = document.createElementNS(SVG, "g");
     root.setAttribute("transform", `translate(${x.toFixed(0)} ${y.toFixed(0)})`);
-    root.innerHTML = `<g><g class="sway" style="animation-duration:${(2.5 + rnd(i + 31) * 2.5).toFixed(1)}s"><path fill="none" stroke="${s.stemColor}" stroke-width="3" d="${s.stem}"/><path fill="${s.aColor}" d="${s.a}"/><path fill="${s.bColor}" d="${s.b}"/></g></g>`;
-    return { root, bend: root.firstChild, x, y, height: n, lean: 0, speed: 0 };
+    root.innerHTML = `<g><g class="sway" style="animation-duration:${(2.5 + rnd(i + 31) * 2.5).toFixed(1)}s"><path fill="none" stroke="${s.stemColor}" stroke-width="3" d="${s.stem}"/><path fill="${s.stemColor}" d="${s.leaves}"/><path fill="${s.aColor}" d="${s.a}"/><path fill="${s.bColor}" d="${s.b}"/></g></g>`;
+    return { root, species, bend: root.firstChild, x, y, height: n, lean: 0, speed: 0 };
   };
 
   const drawMeadow = (viewport) => {
@@ -444,13 +950,7 @@
       const x = i * 32 + rnd(i + 1000) * 20;
       if (Math.abs(x - 770 - c) < 190) continue; // leave the path clear
       back.push(
-        plant(
-          ["lupine", "poppy", "lupine", "fern"][i % 4],
-          x,
-          430 + rnd(i + 1040) * 60,
-          54 + rnd(i + 1080) * 40,
-          i,
-        ),
+        plant(BACK_ROW[i % BACK_ROW.length], x, 430 + rnd(i + 1040) * 60, 54 + rnd(i + 1080) * 40, i),
       );
     }
     const front = [];
@@ -459,7 +959,7 @@
       const edge = Math.min(1, Math.abs(x - 690 - c) / 690);
       front.push(
         plant(
-          ["fern", "lupine", "fern", "poppy"][i % 4],
+          FRONT_ROW[i % FRONT_ROW.length],
           x,
           frontY(x) + 26,
           (62 + edge * 130) * (0.85 + rnd(i + 1140) * 0.4),
@@ -467,10 +967,12 @@
         ),
       );
     }
+    const depth = (p) => inFront[p.species] ?? 1;
+    front.sort((a, b) => depth(a) - depth(b));
     $("[data-plants=back]", meadow).replaceChildren(...back.map((p) => p.root));
     $("[data-plants=front]", meadow).replaceChildren(...front.map((p) => p.root));
 
-    const butterflies = $$(".butterfly", meadow).map((root) => {
+    const bees = $$(".bee", meadow).map((root) => {
       const { e, f } = root.transform.baseVal.getItem(0).matrix;
       return {
         root,
@@ -485,7 +987,7 @@
         liftSpeed: 0,
       };
     });
-    bendy = [...back, ...front, ...butterflies];
+    bendy = [...back, ...front, ...bees];
   };
 
   // Plants lean gently away from the pointer and ease back, with no bounce.
