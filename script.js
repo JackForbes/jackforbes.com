@@ -146,6 +146,7 @@
     const peaks = `M${pt([range[0][0], 900])}L${line(range)}L${pt([range[range.length - 1][0], 900])}Z`;
     let shade = "";
     let snow = "";
+    let snowShade = "";
     range.forEach((p, i) => {
       if (!p[2]) return;
       let l = i;
@@ -164,21 +165,27 @@
         [x + wide * 0.08, y + drop * 0.8],
         [x - wide * 0.12, y + drop * 0.42],
       ])}Z`;
-      const a = downTo(left, y + (range[l][1] - y) * p[2]);
-      const b = downTo(right, y + (range[r][1] - y) * p[2] * 0.9);
+      // Deep winter: every cap reaches well below its marked line, with gullies running further down.
+      const reach = Math.min(0.97, 0.34 + p[2] * 0.86);
+      const a = downTo(left, y + (range[l][1] - y) * reach);
+      const b = downTo(right, y + (range[r][1] - y) * reach);
       const [ax, ay] = a[a.length - 1];
       const [bx, by] = b[b.length - 1];
       const low = Math.max(ay, by);
-      const cap = low - y;
-      snow += `M${line(a)}L${line([
-        [ax + (x - ax) * 0.42, low - cap * 0.3],
-        [x - (x - ax) * 0.2, low + cap * 0.3],
-        [x + (bx - x) * 0.14, low - cap * 0.26],
-        [x + (bx - x) * 0.55, low + cap * 0.12],
-      ])}L${line(b.slice().reverse())}Z`;
+      const cap = Math.max(34, low - y); // small peaks still get long chutes of snow
+      const [west, east] = [x - ax, bx - x];
+      const spur = [x + east * 0.1, low + cap * 0.06];
+      const eastEdge = [
+        [x + east * 0.3, low + cap * 0.62],
+        [x + east * 0.46, low - cap * 0.02],
+        [x + east * 0.66, low + cap * 0.3],
+        [x + east * 0.8, low - cap * 0.12],
+      ];
+      snow += `M${line(a)}L${line([[ax + west * 0.2, low - cap * 0.08], [ax + west * 0.34, low + cap * 0.34], [ax + west * 0.48, low - cap * 0.04], [x - west * 0.26, low + cap * 0.72], [x - west * 0.08, low + cap * 0.02], spur])}L${line(eastEdge)}L${line(b.slice().reverse())}Z`;
+      snowShade += `M${line(b)}L${line(eastEdge.slice().reverse())}L${line([spur, [x - east * 0.04, y + cap * 0.62], [x + east * 0.12, y + cap * 0.34]])}Z`;
     });
 
-    return { peaks, shade, snow };
+    return { peaks, shade, snow, snowShade };
   };
 
   // Big framing trees: [distance from the edge, height].
@@ -607,6 +614,19 @@
   document.addEventListener("keydown", (e) => {
     if (egg(e)) e.preventDefault();
   });
+
+  // Fetch the photos as the trail comes near, so each is ready before its stop is opened.
+  const photos = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting) return;
+      photos.disconnect();
+      $$(".event .photo").forEach((img) => {
+        img.loading = "eager";
+      });
+    },
+    { rootMargin: "800px" },
+  );
+  photos.observe($(".trail"));
 
   // Arrow keys walk the trail while it is on screen or focused.
   document.addEventListener("keydown", (e) => {

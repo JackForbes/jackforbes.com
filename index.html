@@ -142,6 +142,7 @@
           <path data-land="peaks" fill="#c98a92" />
           <path data-land="shade" fill="#ad7488" />
           <path data-land="snow" fill="#fff1e2" />
+          <path data-land="snowShade" fill="#e6cbd0" />
         </svg>
       </div>
       <div class="layer hero-land" data-scroll=".34" data-drift="17" aria-hidden="true">
@@ -321,8 +322,7 @@
 -->
           <div class="events" aria-live="polite">
             <article class="event" data-x="6" data-zone="0" data-label="Waterloo, Ontario" hidden>
-              <div class="event-scene">
-                <i class="fir"></i><i class="fir"></i><i class="fir"></i>
+              <div class="event-scene has-photo">
                 <div class="art" style="--size: 104"><span class="a-flag"></span></div>
                 <img
                   class="photo"
@@ -335,6 +335,10 @@
                   width="1080"
                   height="608"
                   loading="lazy"
+                  decoding="sync"
+                  style="
+                    background-image: url(data:image/webp;base64,UklGRswAAABXRUJQVlA4IMAAAAAQBQCdASogABIAPu1kqU2ppaQiMAgBMB2JZgCdL8WBQ7nXN3fDJn/9u7FZpvAo45foAP6psq3/rj3VvFnYYWXbaUEAd4pYnAbTSroZchJ8iCh3xNWt4b19BbEdXSwZCsAOYyrHjy3/GW8If+y3OIs9jLmi2ApsW22HjGLiOaQ0xBJlUTeqDDkG4bA/TOeQjuTon9QBPUoippiq0Ko+kUwbsf02MFqmTevwmlW57EvXGwfbttfC5ELYyj3Da76y8AA=);
+                  "
                   alt="Jack as a blond toddler, smiling in the grass"
                 />
               </div>
@@ -345,8 +349,7 @@
               </div>
             </article>
             <article class="event" data-x="16.5" data-zone="0" data-label="Bainbridge Island" hidden>
-              <div class="event-scene">
-                <i class="fir"></i><i class="fir"></i><i class="fir"></i>
+              <div class="event-scene has-photo">
                 <div class="art" style="--size: 70"><span class="a-needle"></span></div>
                 <img
                   class="photo"
@@ -359,6 +362,10 @@
                   width="1080"
                   height="608"
                   loading="lazy"
+                  decoding="sync"
+                  style="
+                    background-image: url(data:image/webp;base64,UklGRvIAAABXRUJQVlA4IOYAAADQBQCdASogABIAPu1oq0+ppiOiMBgIATAdiWwAts2wEgWRg20v5XsdaF1mHnkAf68jit+5nhugAP7x18+IBqPKtMusqsNJkA+oLnXGJvXMIjublO/Mrz1nHv0xRmo1QM5me07ZfrSq4RQ3DfH94enaRsnccjBCam3AZCfQCxON1WCC7Vn3l2+SkqxzY5p8lmH3PRC9oqpLoHxfUQRkoyLfa0PseCn6p6CCyySUAI7I4ko0deV7Wzkdbdwi4UrfXDUScz66dp4zUpgW1tr0PLKA/3uzJxbeW844YRTVEK3M/QJKYlQAAA==);
+                  "
                   alt="Jack as a boy in a blue soccer uniform, holding a trophy"
                 />
               </div>
@@ -369,8 +376,7 @@
               </div>
             </article>
             <article class="event" data-x="27" data-zone="0" data-label="Bainbridge High" hidden>
-              <div class="event-scene">
-                <i class="fir"></i><i class="fir"></i><i class="fir"></i>
+              <div class="event-scene has-photo">
                 <div class="art" style="--size: 96"><span class="a-spartan"></span></div>
                 <img
                   class="photo"
@@ -383,6 +389,10 @@
                   width="1080"
                   height="608"
                   loading="lazy"
+                  decoding="sync"
+                  style="
+                    background-image: url(data:image/webp;base64,UklGRq4AAABXRUJQVlA4IKIAAADwAwCdASogABIAPu1kqE2ppaOiMAgBMB2JQBhQBCHQe56zUkD0EfnoAP4fKI2gbd89zcz0NDPl1kYo09a+nI9Hmyd90hHWM1MaF64D9XEv+UG/4d2FyitSPPXkKV8dhd7iBXE15duHlyyvJa3sP0efZH22PzHUfzXerATHs4XsjHTkV/1//BVNq8Z8//gw6X6FSMxru2CAO5BhulzXGQAAAAA=);
+                  "
                   alt="A high school soccer match on a turf field"
                 />
               </div>
@@ -395,8 +405,7 @@
               </div>
             </article>
             <article class="event" data-x="35.6" data-zone="1" data-label="UWaterloo" hidden>
-              <div class="event-scene">
-                <i class="fir"></i><i class="fir"></i><i class="fir"></i>
+              <div class="event-scene has-photo">
                 <div class="art" style="--size: 150"><span class="a-goose"></span></div>
                 <img
                   class="photo"
@@ -409,6 +418,10 @@
                   width="1080"
                   height="608"
                   loading="lazy"
+                  decoding="sync"
+                  style="
+                    background-image: url(data:image/webp;base64,UklGRsgAAABXRUJQVlA4ILwAAACwBQCdASogABIAPu1oq08ppiOiMBgIATAdiWUAuyFMAYHEjLnjQlTtlA6HSt999O1rIa1iAgAA4cuTBKQjioM9/CxTlYh1yU60H3imYIrVu0uGW+jRoP7isg8967m4Fd1oTvZy8yntyubl5+RdLeimKEF/uZUC7mcNJalr79itXy4yGEkq5/zpITPFiMQlUs9T/O8CZELtUW2j8XDs9ftnBXDRGwr8cAx9r4Pi+xAAs1VvatuTnJoswkwAAA==);
+                  "
                   alt="Jack and four teammates under a wall that reads Waterloo"
                 />
               </div>
@@ -421,8 +434,7 @@
               </div>
             </article>
             <article class="event" data-x="40.4" data-zone="1" data-label="Next Best Song" hidden>
-              <div class="event-scene">
-                <i class="fir"></i><i class="fir"></i><i class="fir"></i>
+              <div class="event-scene has-photo">
                 <div class="art" style="--size: 106">
                   <span class="post"
                     ><span class="sign"><span class="a-rec"></span></span
@@ -439,6 +451,10 @@
                   width="1080"
                   height="608"
                   loading="lazy"
+                  decoding="sync"
+                  style="
+                    background-image: url(data:image/webp;base64,UklGRtYAAABXRUJQVlA4IMoAAABwBQCdASogABIAPu1iqE2ppaOiMAgBMB2JZgDB9K0Bf6Ub903yqwmzHtufBpveUZfzmEBQAP7jwkSMii6/v4UMFFy6cSHEiuDC35NkfLMEHFo0i6kSexZThAdogUmICuhBDeVWd+xN8s6E24ladpg1X+fUqo+L0hHxKYSwf/4CbENsxxRG/jJKWkNoPBzcHD98dLNor+2Rs3eHNsKvp9CoHIweB0903w76FeZm1YiYLvf20b1nfyq1dHgpfP6KjCzFqMuvnv31a4AA);
+                  "
                   alt="Three friends caught mid-jump beside a swimming pool"
                 />
               </div>
@@ -468,8 +484,7 @@
               </div>
             </article>
             <article class="event" data-x="50" data-zone="1" data-label="BC Hydro" hidden>
-              <div class="event-scene">
-                <i class="fir"></i><i class="fir"></i><i class="fir"></i>
+              <div class="event-scene has-photo">
                 <div class="art">
                   <span class="post"
                     ><span class="sign"><img src="images/logos/bc-hydro.webp" alt="" /></span
@@ -486,6 +501,10 @@
                   width="1080"
                   height="608"
                   loading="lazy"
+                  decoding="sync"
+                  style="
+                    background-image: url(data:image/webp;base64,UklGRsgAAABXRUJQVlA4ILwAAACQBQCdASogABIAPu1qqU8ppiOiMBgIATAdiUAX7XHYpD7zdDwNuLPzoBsoZ6aXrDcnCgE2AAD+6oY0dV+jUPobG70C1HYDzYICvjIwSK5BLmY9CYF6RgqM1t5lEYYDvho85ICFJerw4H59rxzSs62qcNNAJX/knxWoT1F27IxOJV9s3vSh6MmKdg//DndtYz7sW/8DoK+4uy0XgRVTVQACrI0kvyVDhyAbSoOmiaW41yc483lFe4onDAYAAA==);
+                  "
                   alt="Jack at his desk at BC Hydro, behind a nameplate with his name and a sign reading The Office"
                 />
               </div>
@@ -496,8 +515,7 @@
               </div>
             </article>
             <article class="event" data-x="54.8" data-zone="1" data-label="Electronic Arts" hidden>
-              <div class="event-scene">
-                <i class="fir"></i><i class="fir"></i><i class="fir"></i>
+              <div class="event-scene has-photo">
                 <div class="art">
                   <span class="post"
                     ><span class="sign"><img src="images/logos/electronic-arts.webp" alt="" /></span
@@ -514,6 +532,10 @@
                   width="1080"
                   height="608"
                   loading="lazy"
+                  decoding="sync"
+                  style="
+                    background-image: url(data:image/webp;base64,UklGRuQAAABXRUJQVlA4INgAAADQBQCdASogABIAPu1gqE2ppaOiMAgBMB2JQBYd5dJ08X+IYXnXsgL2ZO99hA7trng34bw/4PWAAP6w5EOaT0quFSlEFVC521J36Gim/b+MZV/jnj2sTy19h0FsMgKnzOI8hT/wKHt6TZ++aTpu46FfGXvxLajAblqXQxqCEb03luRDKjSZe1BKicGTDejf0K7VJ03lnwTIfq+0aabpOl/PKO0u3M/jyNCbkZZxrQCs099sRKheZYU16+VoHMzcu3HeP1+GMoliwOv/5rMq6mg9CS+H5zEuAAA=);
+                  "
                   alt="Jack with eight Electronic Arts coworkers and a black dog, mountains behind them"
                 />
               </div>
@@ -524,8 +546,7 @@
               </div>
             </article>
             <article class="event" data-x="59.6" data-zone="1" data-label="Zazzle" hidden>
-              <div class="event-scene">
-                <i class="fir"></i><i class="fir"></i><i class="fir"></i>
+              <div class="event-scene has-photo">
                 <div class="art">
                   <span class="post"
                     ><span class="sign"><img src="images/logos/zazzle.webp" alt="" /></span
@@ -542,6 +563,10 @@
                   width="1080"
                   height="608"
                   loading="lazy"
+                  decoding="sync"
+                  style="
+                    background-image: url(data:image/webp;base64,UklGRvIAAABXRUJQVlA4IOYAAABQBQCdASogABIAPu1gqE2ppaOiMAgBMB2JYgCpEYloMkQq0IWy2Ftp/fKXeA2XqEiwwUAA/W+ZHKCkUpS+YKsoow77ybt3XSlA/zuuPzrbhH1WRjAGtT1i5cMlgFz3nEpyHytuPssMVFx3l0+YAAH8ZhLYBBxsmkJIUAcn/1GhHPyDoDreiwAHWNJc3BdN+lIAddWks/GROQ1U42vcLHzM9iVaCKEbvpn4MlxI6V0yBSDZMUJKXK6EWAWZINKc6Fy/Wwft14n7by4o9n+0W7wHOHaMvylwa/X/4kp2Lk87mri+vM6gAA==);
+                  "
                   alt="About thirty Zazzle coworkers pulling faces at Laser Quest, holding a Zazzle sign"
                 />
               </div>
@@ -556,8 +581,7 @@
               </div>
             </article>
             <article class="event" data-x="64.4" data-zone="1" data-label="Google" hidden>
-              <div class="event-scene">
-                <i class="fir"></i><i class="fir"></i><i class="fir"></i>
+              <div class="event-scene has-photo">
                 <div class="art">
                   <span class="post"
                     ><span class="sign"><img src="images/logos/google.webp" alt="" /></span
@@ -571,6 +595,10 @@
                   width="1080"
                   height="608"
                   loading="lazy"
+                  decoding="sync"
+                  style="
+                    background-image: url(data:image/webp;base64,UklGRvAAAABXRUJQVlA4IOQAAAAwBQCdASogABIAPu1iqU2ppaOiMAgBMB2JYwCnL1gASGY0292Yyogf0VfeWMdlLjn/TAD5ExC+vey9YvDyXksEbT6nfB2t2vYxpF4vzVj9pGWdCvNQWQZfGKOAHV5sOOGCu5o/paKHGfY/RbctS/L3hJA1fz+QbGGI/mPvDD042Zdw/oC1wfjsIkKkPpYAESuXuBehwYdViVVe59/dFyCgXhJEk55JMTrAnJY2/Jz8Ueck7Tr/weetHcI1/S4g1OirhrVl+ewKO/gLgJzebZ/wWfRJWMz6Io8YCVAI3cipvwqAAAA=);
+                  "
                   alt="Jack on a fellow intern's shoulders behind the Nest sign"
                 />
               </div>
@@ -581,8 +609,7 @@
               </div>
             </article>
             <article class="event" data-x="70" data-zone="2" data-label="Sequence" hidden>
-              <div class="event-scene">
-                <i class="fir"></i><i class="fir"></i><i class="fir"></i>
+              <div class="event-scene has-photo">
                 <div class="art">
                   <span class="post"
                     ><span class="sign"><img src="images/logos/sequence.webp" alt="" /></span
@@ -599,6 +626,10 @@
                   width="1080"
                   height="608"
                   loading="lazy"
+                  decoding="sync"
+                  style="
+                    background-image: url(data:image/webp;base64,UklGRrwAAABXRUJQVlA4ILAAAADwBACdASogABIAPu1irVAppSQisBgIATAdiWgAvgKCV/gCzNgCwykalkApuiMdpgAA9l9a+tz/SPAQs+E5teML2oPEuB+7S5R9+H9+/a51Bhb+e8sYSlZvKARbhjbcldwMP7h2y+CkFrSqbmqvoQUv2l+Td/rNEIuOmjD9tYnSrSWqSvwV+2LvSIi4y4+uUB364s9byFIwLs3zAICKAfJGnNaECREZitXHcLiMUsyAAA==);
+                  "
                   alt="Jack in a Toronto FC jersey with a teammate in front of a soccer goal"
                 />
               </div>
@@ -614,8 +645,7 @@
               </div>
             </article>
             <article class="event" data-x="75.2" data-zone="2" data-label="Salesforce" hidden>
-              <div class="event-scene">
-                <i class="fir"></i><i class="fir"></i><i class="fir"></i>
+              <div class="event-scene has-photo">
                 <div class="art">
                   <span class="post"
                     ><span class="sign"><img src="images/logos/salesforce.webp" alt="" /></span
@@ -632,6 +662,10 @@
                   width="1080"
                   height="608"
                   loading="lazy"
+                  decoding="sync"
+                  style="
+                    background-image: url(data:image/webp;base64,UklGRqQAAABXRUJQVlA4IJgAAADwBACdASogABIAPu1ip02ppaMiMAgBMB2JQBdgBFgI8YZyfD/rWZFzrsECzqe8iAAAy02bxZ2DDzluY1m7/FZECV2OpUNQefkuw2Ki0uQuKBUahEg+v4v81+71a7SyQsjCV4b+FUD/ECFTdGKYtPI8FoxR/e12VrrEG5KtjMkYsZUtTl6kaM45qLfNnpc1XCC9dSyAhAAAAA==);
+                  "
                   alt="Sunset over a city skyline beside a Salesforce sign"
                 />
               </div>
@@ -647,8 +681,7 @@
               </div>
             </article>
             <article class="event" data-x="80.4" data-zone="2" data-label="Kopa" hidden>
-              <div class="event-scene">
-                <i class="fir"></i><i class="fir"></i><i class="fir"></i>
+              <div class="event-scene has-photo">
                 <div class="art">
                   <span class="post"
                     ><span class="sign"><img src="images/logos/kopa.webp" alt="" /></span
@@ -662,6 +695,10 @@
                   width="1080"
                   height="608"
                   loading="lazy"
+                  decoding="sync"
+                  style="
+                    background-image: url(data:image/webp;base64,UklGRuoAAABXRUJQVlA4IN4AAABwBQCdASogABIAPu1qr1CppaQiqAqpMB2JbACsMtU8L3+BgWCuVYRD5NFML8utuXRnMOqAAP3Sd7TjKwvfWud3zk1/pK/KZHCP/M1IxJmrC+qf9vIcu3Q5vgbxB3X/4RBH3Z9dmZhMT42mWNSBVwJI2Zl80wia+YpBt4UVeAHoDJ/QdySceyggfW3CkpG2gMmzLN3VPgZ9mZEXtZgFbz3tw85yYWVUsGqDg6XVO9ykNxPIFjT+TyThoPOotNu3gmP++kMruEUdJ2IS99CTYErVuLgXUxcymCd2/DNIAAA=);
+                  "
                   alt="Jack and two teammates in front of the Y Combinator wall"
                 />
               </div>
@@ -762,14 +799,12 @@
                 </div>
                 <h3>MasterClass</h3>
                 <p>
-                  Technical lead for growth, working as a digital nomad. We tried a new tactic every quarter,
-                  and site conversion went up 30%.
+                  Technical lead for growth, working as a digital nomad. We tried a new tactic every quarter.
                 </p>
               </div>
             </article>
             <article class="event" data-x="90.8" data-zone="2" data-label="Class Companion" hidden>
-              <div class="event-scene">
-                <i class="fir"></i><i class="fir"></i><i class="fir"></i>
+              <div class="event-scene has-photo">
                 <div class="art">
                   <span class="post"
                     ><span class="sign"><img src="images/logos/class-companion.webp" alt="" /></span
@@ -786,6 +821,10 @@
                   width="1080"
                   height="608"
                   loading="lazy"
+                  decoding="sync"
+                  style="
+                    background-image: url(data:image/webp;base64,UklGRhQBAABXRUJQVlA4IAgBAABwBgCdASogABIAPu1kqU2ppaQiMAgBMB2JZQDHJgyxrMzHECKAde0sb0GLg8b7rPS9wuyRj6B1X6iwtRwA2+vrpjYchAS817+Wen0Faw4upaeTt5E6//lSi7gSqWsVSnUKB1W+U3umrhwJz6rEs0EOMFZvQyXdRao0sC2hHNvHsQNfiR1fMQubDGMRQThpyxm4hTethkLUYQ2rCjYjqZuRZWs/c8XnuA92dUHA+8rmFaUGj14x3M1o8VP1VJpDAv/EHWyDdsOVDYC92bJokspsmUWK5U1DHbZhMquXgXUHkMM6h2UavQRX8rtyN7vgJUUuHpWcONjoSlt8I9M5be1cBXZsnxFAAAA=);
+                  "
                   alt="Jack and a colleague at the Class Companion conference booth"
                 />
               </div>

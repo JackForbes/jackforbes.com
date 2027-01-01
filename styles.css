@@ -928,7 +928,14 @@ svg {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  background-size: cover;
 }
+.event-scene.has-photo::after {
+  content: none;
+}
+.event-scene.has-photo .art {
+  visibility: hidden;
+} /* still used for the sign on the trail */
 .event[data-zone="0"] {
   --sky: linear-gradient(#f28f7c, #fbc7a0 80%);
   --hill: #8d5b73;
