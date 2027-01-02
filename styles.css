@@ -325,6 +325,7 @@ svg {
   opacity: 0.88;
 }
 .awards span {
+  pointer-events: none;
   position: absolute;
   top: 54px;
   left: 50%;
