@@ -599,7 +599,7 @@ svg {
     font-size 0.9s cubic-bezier(0.6, 0, 0.15, 1),
     translate 0.25s;
 }
-.landmark button:hover {
+.landmark:hover button {
   translate: 0 -6px;
 }
 .is-zoomed .landmark button {
@@ -607,18 +607,28 @@ svg {
 }
 .landmark span.label {
   position: absolute;
-  left: -70px;
-  top: 16px;
-  width: 140px;
+  left: 0;
+  top: 4px;
+  width: max-content;
+  max-width: 140px;
+  padding: 12px 4px 6px;
+  transform: translateX(-50%);
   text-align: center;
   font-weight: 600;
   font-size: 16px;
   line-height: 1.25;
   opacity: 0;
+  pointer-events: none;
   transition: opacity 0.5s;
 }
 .is-zoomed .landmark span.label {
   opacity: 1;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.landmark:not(.is-current) .label:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .landmark.is-current .label {
   color: var(--gold);

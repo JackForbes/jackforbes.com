@@ -322,6 +322,7 @@
       name.className = "label";
       name.setAttribute("aria-hidden", "true");
       name.textContent = label;
+      name.addEventListener("click", () => goTo(i));
       mark.append(button, name);
       strip.insertBefore(mark, hiker);
       return mark;
